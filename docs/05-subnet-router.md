@@ -1,6 +1,8 @@
 # 05. Subnet router
 
-**Status: planned**
+> Plan only. If you have already done this, replace the plan with what was actually done, what broke and how you verified it.
+
+**Status: not yet documented**
 
 ## Goal
 

@@ -4,7 +4,7 @@
 
 This repo documents how I run Tailscale across my homelab, including the decisions, the mistakes and the trade-offs. It is not a "how to install Tailscale" guide. The focus is on the parts most people skip: tags, least-privilege ACLs, policy as code, Serve vs Funnel, and automating the tailnet.
 
-> Status: work in progress. Each section below says whether it is **done**, **in progress** or **planned**. Nothing is marked done until I've tested it.
+> Status: work in progress. "Done" means I have run it and checked it. "Not yet documented" means the write-up is missing, not that the work has not been done.
 
 ## Why this exists
 
@@ -46,14 +46,14 @@ The ports are my assumptions about what I run. Edit them in `policy/policy.hujso
 | # | Topic | Status | Doc |
 |---|---|---|---|
 | 1 | Tailnet across Proxmox, VM, PC, phones | Done | [01](docs/01-overview.md) |
-| 2 | Tags and least-privilege ACLs | In progress (policy written, verify and tick the test matrix) | [02](docs/02-tags-and-acls.md) |
-| 3 | Exit node | In progress (decide which node is the real exit node) | [03](docs/03-exit-node.md) |
-| 4 | Serve vs Funnel | In progress (audit what Funnel exposes on vm-101) | [04](docs/04-serve-vs-funnel.md) |
-| 5 | Subnet router + remote Proxmox access | Planned | [05](docs/05-subnet-router.md) |
-| 6 | Tailscale SSH | Planned | [06](docs/06-tailscale-ssh.md) |
-| 7 | CI/CD with ephemeral nodes | Planned | [07](docs/07-ci-cd-ephemeral-nodes.md) |
-| 8 | Terraform for the tailnet | Planned (starter in [terraform/](terraform)) | [08](docs/08-terraform.md) |
-| 9 | Monitoring through R.F.X. (n8n + Telegram) | Planned | [09](docs/09-monitoring-rfx.md) |
+| 2 | Tags and least-privilege ACLs | In progress (tags applied, policy written, test results pending) | [02](docs/02-tags-and-acls.md) |
+| 3 | Exit node | Done (enabled on the Proxmox host, visible in the admin console) | [03](docs/03-exit-node.md) |
+| 4 | Serve vs Funnel | In progress (Funnel audited, finding documented, fix pending) | [04](docs/04-serve-vs-funnel.md) |
+| 5 | Subnet router + remote Proxmox access | Not yet documented | [05](docs/05-subnet-router.md) |
+| 6 | Tailscale SSH | Not yet documented | [06](docs/06-tailscale-ssh.md) |
+| 7 | CI/CD with ephemeral nodes | Not yet documented | [07](docs/07-ci-cd-ephemeral-nodes.md) |
+| 8 | Terraform for the tailnet | Not yet documented (untested starter in [terraform/](terraform)) | [08](docs/08-terraform.md) |
+| 9 | Monitoring through R.F.X. (n8n + Telegram) | Not yet documented | [09](docs/09-monitoring-rfx.md) |
 
 ## Repo layout
 

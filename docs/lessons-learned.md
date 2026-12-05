@@ -19,3 +19,7 @@ The Funnel badge in the machines list is easy to overlook. Audit with `tailscale
 ## Add your own below
 
 - _What broke and how it was fixed._
+
+## Funnel was exposing all of n8n
+
+Auditing with `tailscale funnel status` showed Funnel serving `/` from the n8n port, which meant the whole app was public, not just a webhook. The badge in the console is easy to overlook. The fix is to expose only the path that needs to be public, or use Serve if nothing external needs to call in. See [04](04-serve-vs-funnel.md).

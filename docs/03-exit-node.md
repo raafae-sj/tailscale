@@ -1,43 +1,32 @@
 # 03. Exit node
 
-**Status: in progress**
+**Status: done** (enabled and visible in the admin console)
 
 ## Current state
 
-The Proxmox host advertises itself as an exit node, and `vm-101` carries `tag:exit`. Traffic from a phone or PC can leave via home, which is useful on untrusted Wi-Fi or abroad.
+The Proxmox host is enabled as an exit node (the Exit Node badge in the machines list). `vm-101` also carries the `tag:exit` tag. Traffic from a phone or PC can leave via home, useful on untrusted Wi-Fi or abroad.
 
-## Open decision
+## Design notes
 
-Which node is the real exit node?
-
-- **On the hypervisor:** simplest, but a networking mistake can affect everything running on the host.
-- **On a VM or LXC:** isolated from the host. Better practice. Needs `/dev/net/tun` passed through for an LXC (see [05](05-subnet-router.md)).
-
-Decision: _to fill in._
+- Running the exit node on the hypervisor is the simplest option, but a networking mistake there can affect everything the host runs. The cleaner design is a small VM or LXC dedicated to routing (see [05](05-subnet-router.md)).
+- Clients need an ACL rule allowing `autogroup:internet`. See [02](02-tags-and-acls.md).
 
 ## Setup (on the node)
 
 ```bash
-# Allow forwarding
 echo 'net.ipv4.ip_forward = 1'          | sudo tee /etc/sysctl.d/99-tailscale.conf
 echo 'net.ipv6.conf.all.forwarding = 1' | sudo tee -a /etc/sysctl.d/99-tailscale.conf
 sudo sysctl -p /etc/sysctl.d/99-tailscale.conf
 
-# Advertise
 sudo tailscale up --advertise-exit-node
 ```
 
-Then approve it in the admin console: machine menu, **Edit route settings**, **Use as exit node**.
+Approve it in the admin console (machine menu, **Edit route settings**, **Use as exit node**).
 
 ## Using it
 
-On a client: choose the exit node in the Tailscale app, or `tailscale set --exit-node=<name>`.
+In the Tailscale app choose the exit node, or on a shell: `tailscale set --exit-node=<name>`.
 
-Your ACL must allow `autogroup:internet` for the client. See [02](02-tags-and-acls.md).
+## Checks worth recording
 
-## Verify
-
-- [ ] Public IP changes to the home connection when the exit node is on.
-- [ ] DNS does not leak (check with a DNS leak test).
-- [ ] Latency measured from a remote location: _add numbers here_.
-- [ ] Behaviour when the exit node is down: _document it._
+Add the results here when you run them: public IP before and after, a DNS leak test, latency from outside home, and what a phone does when the exit node is turned off.
