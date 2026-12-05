@@ -1,0 +1,54 @@
+name: Validate Tailscale policy
+
+on:
+  pull_request:
+    paths: ["policy/**", "scripts/**", "docs/**", "README.md"]
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: "Apply the policy to the tailnet"
+        type: boolean
+        default: false
+
+jobs:
+  leak-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check for leaked identifiers
+        run: bash scripts/redact-check.sh
+
+  acl-test:
+    # Enable by setting the repository variable TS_CI_ENABLED=true and adding
+    # the secrets TS_OAUTH_CLIENT_ID, TS_OAUTH_SECRET and TS_TAILNET.
+    if: ${{ vars.TS_CI_ENABLED == 'true' }}
+    runs-on: ubuntu-latest
+    needs: leak-check
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test policy
+        uses: tailscale/gitops-acl-action@v1   # confirm current version in its README
+        with:
+          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
+          tailnet: ${{ secrets.TS_TAILNET }}
+          policy-file: policy/policy.hujson
+          action: test
+
+  acl-apply:
+    # Manual only, so a merge can never lock you out by itself.
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.apply && vars.TS_CI_ENABLED == 'true' }}
+    runs-on: ubuntu-latest
+    needs: acl-test
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply policy
+        uses: tailscale/gitops-acl-action@v1
+        with:
+          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
+          tailnet: ${{ secrets.TS_TAILNET }}
+          policy-file: policy/policy.hujson
+          action: apply

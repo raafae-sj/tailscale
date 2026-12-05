@@ -1,0 +1,10 @@
+// BASELINE: the default policy a new tailnet starts with.
+// Every device can reach every other device on every port.
+// Kept here as the "before" state for comparison.
+{
+	"acls": [
+		// Allow all connections.
+		// Comment this section out if you want to define specific restrictions.
+		{"action": "accept", "src": ["*"], "dst": ["*:*"]},
+	],
+}

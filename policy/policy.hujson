@@ -1,0 +1,57 @@
+// CURRENT POLICY: least-privilege access based on device tags.
+//
+// IMPORTANT: tagged devices are owned by their tag, not by a user, so they
+// are NOT members of autogroup:member. Every rule below uses tags as sources.
+// (See docs/lessons-learned.md.)
+//
+// Ports are assumptions about what runs where. Edit them for your setup:
+//   22 SSH | 443 HTTPS | 8006 Proxmox web UI | 5678 n8n
+{
+	"tagOwners": {
+		"tag:server": ["autogroup:admin"],
+		"tag:exit":   ["autogroup:admin"],
+		"tag:phone":  ["autogroup:admin"],
+		"tag:pc":     ["autogroup:admin"],
+	},
+
+	"acls": [
+		// PC: admin access to servers, including SSH
+		{
+			"action": "accept",
+			"src":    ["tag:pc"],
+			"dst":    ["tag:server:22,443,8006,5678"],
+		},
+		// Phones: web UIs only, no SSH
+		{
+			"action": "accept",
+			"src":    ["tag:phone"],
+			"dst":    ["tag:server:443,8006,5678"],
+		},
+		// Servers can talk to each other (for example n8n to the Proxmox API)
+		{
+			"action": "accept",
+			"src":    ["tag:server"],
+			"dst":    ["tag:server:*"],
+		},
+		// PC and phones may route internet traffic through an exit node
+		{
+			"action": "accept",
+			"src":    ["tag:pc", "tag:phone"],
+			"dst":    ["autogroup:internet:*"],
+		},
+	],
+
+	// Tagged nodes do not get Funnel by default. Grant it explicitly.
+	// Delete this block (and run `tailscale funnel reset`) if you do not need Funnel.
+	"nodeAttrs": [
+		{"target": ["tag:server"], "attr": ["funnel"]},
+	],
+
+	// Evaluated on every save. A failing test blocks the save.
+	"tests": [
+		{"src": "tag:pc",     "accept": ["tag:server:22", "tag:server:8006"]},
+		{"src": "tag:phone",  "accept": ["tag:server:8006"]},
+		{"src": "tag:phone",  "deny":   ["tag:server:22"]},
+		{"src": "tag:server", "deny":   ["tag:phone:22", "tag:pc:3389"]},
+	],
+}

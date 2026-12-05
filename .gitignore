@@ -1,0 +1,24 @@
+# Secrets - never commit these
+*.env
+.env*
+*.key
+*.pem
+tskey-*
+terraform.tfvars
+*.tfvars
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+
+# Raw, unredacted screenshots and exports
+docs/images/raw/
+*-unredacted.*
+tailscale-status*.json
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
