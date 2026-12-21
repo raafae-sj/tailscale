@@ -41,6 +41,9 @@ The ports are my assumptions about what I run. Edit them in `policy/policy.hujso
 | Windows PC | `tag:pc` | Windows 11 | Admin workstation |
 | Phones | `tag:phone` | iOS | Web UIs only, no SSH |
 
+<img width="1596" height="833" alt="image" src="https://github.com/user-attachments/assets/b4e55708-0ee6-46ae-b11c-f9170be53d75" />
+
+
 ## Status
 
 | # | Topic | Status | Doc |
