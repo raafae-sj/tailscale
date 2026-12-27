@@ -21,11 +21,12 @@
 			"src":    ["tag:pc"],
 			"dst":    ["tag:server:22,443,8006,5678"],
 		},
-		// Phones: web UIs only, no SSH
+		// Phones: web UIs only. No SSH, and no n8n editor (5678) — the editor
+		// holds credentials, so administration stays on the PC.
 		{
 			"action": "accept",
 			"src":    ["tag:phone"],
-			"dst":    ["tag:server:443,8006,5678"],
+			"dst":    ["tag:server:443,8006"],
 		},
 		// Servers can talk to each other (for example n8n to the Proxmox API)
 		{
@@ -41,17 +42,18 @@
 		},
 	],
 
-	// Tagged nodes do not get Funnel by default. Grant it explicitly.
-	// Delete this block (and run `tailscale funnel reset`) if you do not need Funnel.
-	"nodeAttrs": [
-		{"target": ["tag:server"], "attr": ["funnel"]},
-	],
+	// No node is granted the funnel attribute: nothing in this tailnet should
+	// be reachable from the public internet. If a public endpoint is ever
+	// genuinely needed, grant `funnel` to that one node only and expose just
+	// the path that needs it (see docs/04-serve-vs-funnel.md):
+	//   tailscale funnel --bg --set-path /webhook 5678
 
 	// Evaluated on every save. A failing test blocks the save.
 	"tests": [
 		{"src": "tag:pc",     "accept": ["tag:server:22", "tag:server:8006"]},
 		{"src": "tag:phone",  "accept": ["tag:server:8006"]},
-		{"src": "tag:phone",  "deny":   ["tag:server:22"]},
+		{"src": "tag:phone",  "deny":   ["tag:server:22", "tag:server:5678"]},
+		{"src": "tag:pc",     "accept": ["tag:server:5678"]},
 		{"src": "tag:server", "deny":   ["tag:phone:22", "tag:pc:3389"]},
 	],
 }
