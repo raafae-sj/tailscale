@@ -20,14 +20,14 @@ flowchart LR
     PC["tag:pc<br/>Windows 11"]
     PH["tag:phone<br/>iPhones"]
     PVE["tag:server<br/>Proxmox host<br/>(exit node)"]
-    VM["tag:server, tag:exit<br/>vm-101 (Debian, Docker/n8n)<br/>(Funnel enabled)"]
+    VM["tag:server, tag:exit<br/>vm-101 (Debian, Docker/n8n)<br/>(Serve only)"]
   end
   PC -- "22, 443, 8006, 5678" --> PVE
   PC -- "22, 443, 8006, 5678" --> VM
-  PH -- "443, 8006, 5678" --> PVE
-  PH -- "443, 8006, 5678" --> VM
+  PH -- "443, 8006" --> PVE
+  PH -- "443, 8006" --> VM
   VM <-- "server to server" --> PVE
-  Internet((Public internet)) -. "Funnel" .-> VM
+  Internet((Public internet)) -. "no Funnel" .-> VM
 ```
 
 The ports are my assumptions about what I run. Edit them in `policy/policy.hujson` to match your setup.
@@ -37,7 +37,7 @@ The ports are my assumptions about what I run. Edit them in `policy/policy.hujso
 | Role | Tag | OS | Notes |
 |---|---|---|---|
 | Proxmox host | `tag:server` | Linux (pve kernel) | Also an exit node |
-| `vm-101` (Docker/n8n) | `tag:server`, `tag:exit` | Debian 13 | Funnel enabled, see [docs/04](docs/04-serve-vs-funnel.md) |
+| `vm-101` (Docker/n8n) | `tag:server`, `tag:exit` | Debian 13 | Serve only (Funnel removed, see [docs/04](docs/04-serve-vs-funnel.md)) |
 | Windows PC | `tag:pc` | Windows 11 | Admin workstation |
 | Phones | `tag:phone` | iOS | Web UIs only, no SSH |
 
@@ -51,7 +51,7 @@ The ports are my assumptions about what I run. Edit them in `policy/policy.hujso
 | 1 | Tailnet across Proxmox, VM, PC, phones | Done | [01](docs/01-overview.md) |
 | 2 | Tags and least-privilege ACLs | In progress (tags applied, policy written, test results pending) | [02](docs/02-tags-and-acls.md) |
 | 3 | Exit node | Done (enabled on the Proxmox host, visible in the admin console) | [03](docs/03-exit-node.md) |
-| 4 | Serve vs Funnel | In progress (Funnel audited, finding documented, fix pending) | [04](docs/04-serve-vs-funnel.md) |
+| 4 | Serve vs Funnel | In progress (Funnel audited; change to Serve only prepared, awaiting approval) | [04](docs/04-serve-vs-funnel.md) |
 | 5 | Subnet router + remote Proxmox access | Not yet documented | [05](docs/05-subnet-router.md) |
 | 6 | Tailscale SSH | Not yet documented | [06](docs/06-tailscale-ssh.md) |
 | 7 | CI/CD with ephemeral nodes | Not yet documented | [07](docs/07-ci-cd-ephemeral-nodes.md) |
