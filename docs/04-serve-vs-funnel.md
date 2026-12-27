@@ -91,7 +91,7 @@ Tailnet:
   tag:pc    ──> Proxmox host:22, 443, 8006, 5678
   tag:phone ──> Proxmox host:443, 8006
   tag:phone ──> vm-101:443 (Serve → n8n, tailnet only)
-  tag:server ──> tag:server:*  (n8n → Proxmox API)
+  tag:server ──> tag:server:8006  (n8n → Proxmox API)
 ```
 
 ## Verification (after the change)
