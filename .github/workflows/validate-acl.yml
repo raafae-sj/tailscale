@@ -16,7 +16,7 @@ jobs:
   leak-check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Check for leaked identifiers
         run: bash scripts/redact-check.sh
 
@@ -27,7 +27,7 @@ jobs:
     runs-on: ubuntu-latest
     needs: leak-check
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Test policy
         uses: tailscale/gitops-acl-action@v1   # confirm current version in its README
         with:
@@ -43,7 +43,7 @@ jobs:
     runs-on: ubuntu-latest
     needs: acl-test
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Apply policy
         uses: tailscale/gitops-acl-action@v1
         with:
