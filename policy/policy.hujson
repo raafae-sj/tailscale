@@ -28,11 +28,14 @@
 			"src":    ["tag:phone"],
 			"dst":    ["tag:server:443,8006"],
 		},
-		// Servers can talk to each other (for example n8n to the Proxmox API)
+		// Servers can talk to each other only on the Proxmox API (8006), which
+		// is what n8n needs. Add a port here only when a server actually needs
+		// it: `*` would let a compromised VM reach SSH and every other port on
+		// the Proxmox host.
 		{
 			"action": "accept",
 			"src":    ["tag:server"],
-			"dst":    ["tag:server:*"],
+			"dst":    ["tag:server:8006"],
 		},
 		// PC and phones may route internet traffic through an exit node
 		{
@@ -54,6 +57,8 @@
 		{"src": "tag:phone",  "accept": ["tag:server:8006"]},
 		{"src": "tag:phone",  "deny":   ["tag:server:22", "tag:server:5678"]},
 		{"src": "tag:pc",     "accept": ["tag:server:5678"]},
+		{"src": "tag:server", "accept": ["tag:server:8006"]},
+		{"src": "tag:server", "deny":   ["tag:server:22", "tag:server:5678"]},
 		{"src": "tag:server", "deny":   ["tag:phone:22", "tag:pc:3389"]},
 	],
 }

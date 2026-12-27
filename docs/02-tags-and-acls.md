@@ -14,7 +14,7 @@ Four tags by role. Rules are written between tags, never between individual IPs.
 |---|---|---|---|
 | `tag:pc` | `tag:server` | 22, 443, 8006, 5678 | Admin workstation needs SSH and web UIs |
 | `tag:phone` | `tag:server` | 443, 8006 | Web UIs only. No SSH and no n8n editor from a device that can be lost |
-| `tag:server` | `tag:server` | all | n8n has to reach the Proxmox API |
+| `tag:server` | `tag:server` | 8006 | n8n has to reach the Proxmox API (port 8006) |
 | `tag:pc`, `tag:phone` | `autogroup:internet` | all | Allows use of an exit node |
 
 Anything not listed is denied. That is the whole point.

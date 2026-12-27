@@ -86,4 +86,4 @@ See [docs/lessons-learned.md](docs/lessons-learned.md). It includes the mistakes
 
 ## Author
 
-Raafae Saeed-Jaan. Part of my wider homelab and automation work (Proxmox, n8n, R.F.X.). Contact: raafae@raafaeindustries.com
+Raafae Saeed-Jaan. Part of my wider homelab and automation work (Proxmox, n8n, R.F.X.). Contact: open an issue on this repository.
