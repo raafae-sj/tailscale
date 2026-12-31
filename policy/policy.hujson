@@ -12,6 +12,7 @@
 		"tag:exit":   ["autogroup:admin"],
 		"tag:phone":  ["autogroup:admin"],
 		"tag:pc":     ["autogroup:admin"],
+		"tag:agent":  ["autogroup:admin"],
 	},
 
 	"acls": [
@@ -37,6 +38,13 @@
 			"src":    ["tag:server"],
 			"dst":    ["tag:server:8006"],
 		},
+		// Spark (the AI agent): only SSH and the Proxmox web UI on servers.
+		// Nothing else — no n8n editor, no PC or phone access.
+		{
+			"action": "accept",
+			"src":    ["tag:agent"],
+			"dst":    ["tag:server:22,8006"],
+		},
 		// PC and phones may route internet traffic through an exit node
 		{
 			"action": "accept",
@@ -51,6 +59,18 @@
 	// the path that needs it (see docs/04-serve-vs-funnel.md):
 	//   tailscale funnel --bg --set-path /webhook 5678
 
+	// Tailscale SSH: the agent may open an SSH session to servers as root
+	// (the Proxmox host) or any non-root user. Requires `tailscale set --ssh`
+	// on the server.
+	"ssh": [
+		{
+			"action": "accept",
+			"src":    ["tag:agent"],
+			"dst":    ["tag:server"],
+			"users":  ["root", "autogroup:nonroot"],
+		},
+	],
+
 	// Evaluated on every save. A failing test blocks the save.
 	"tests": [
 		{"src": "tag:pc",     "accept": ["tag:server:22", "tag:server:8006"]},
@@ -60,5 +80,7 @@
 		{"src": "tag:server", "accept": ["tag:server:8006"]},
 		{"src": "tag:server", "deny":   ["tag:server:22", "tag:server:5678"]},
 		{"src": "tag:server", "deny":   ["tag:phone:22", "tag:pc:3389"]},
+		{"src": "tag:agent",  "accept": ["tag:server:22", "tag:server:8006"]},
+		{"src": "tag:agent",  "deny":   ["tag:server:5678", "tag:pc:22"]},
 	],
 }
